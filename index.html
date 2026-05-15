@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0D1B2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BMA v3">
+<meta name="description" content="Basketball Matchup Analyzer v3 - Fast/Slow Pace Rating System">
+<link rel="manifest" href="manifest.json">
+<title>🏀 Basketball Analyzer v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dn: #0D1B2A;
+  --nv: #1A2940;
+  --bl: #1E3A5F;
+  --mb: #2563A8;
+  --lb: #3B82C4;
+  --ac: #F59E0B;
+  --ac2: #FBBF24;
+  --gd: #166534;
+  --gc: #DCFCE7;
+  --gf: #16A34A;
+  --yd: #92400E;
+  --yc: #FEF9C3;
+  --yf: #D97706;
+  --rd: #991B1B;
+  --rc: #FEE2E2;
+  --rf: #DC2626;
+  --pu: #6D28D9;
+  --pc: #EDE9FE;
+  --or: #EA580C;
+  --wh: #FFFFFF;
+  --ow: #F8FAFC;
+  --lg: #E2E8F0;
+  --mg: #94A3B8;
+  --dg: #334155;
+  --ib: #EFF6FF;
+  --cb: #F0FDF4;
+  --ob: #FFF7ED;
+  --safe: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--dn);
+  color: var(--wh);
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: calc(70px + var(--safe));
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: linear-gradient(135deg, var(--dn) 0%, #0F2337 100%);
+  border-bottom: 2px solid var(--ac);
+  padding: 10px 16px 8px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 900;
+  color: var(--ac); letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.topbar-sub { font-size: 10px; color: var(--mg); margin-top: 1px; }
+.topbar-badge {
+  background: var(--ac); color: var(--dn);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 800;
+  padding: 3px 8px; border-radius: 20px;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: linear-gradient(180deg, #0A1520 0%, var(--dn) 100%);
+  border-top: 1px solid #1E3A5F;
+  display: flex;
+  padding-bottom: var(--safe);
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 8px 4px; border: none; background: none;
+  color: var(--mg); cursor: pointer;
+  transition: color .2s; font-family: 'Barlow', sans-serif;
+}
+.nav-btn.active { color: var(--ac); }
+.nav-btn .nav-icon { font-size: 20px; line-height: 1; }
+.nav-btn .nav-label { font-size: 10px; font-weight: 600; margin-top: 3px; text-transform: uppercase; letter-spacing: .5px; }
+
+/* ── PAGES ── */
+.page { display: none; padding: 12px; }
+.page.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: linear-gradient(135deg, var(--nv) 0%, #16243A 100%);
+  border: 1px solid #253A55;
+  border-radius: 12px; margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-header {
+  background: linear-gradient(135deg, var(--bl) 0%, var(--mb) 100%);
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-header.amber { background: linear-gradient(135deg, #92400E 0%, #B45309 100%); }
+.card-header.green { background: linear-gradient(135deg, #14532D 0%, #166534 100%); }
+.card-header.purple { background: linear-gradient(135deg, #4C1D95 0%, #6D28D9 100%); }
+.card-header.red { background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%); }
+.card-header-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.card-body { padding: 12px; }
+
+/* ── LEAGUE SELECTOR ── */
+.league-select-wrap { position: relative; }
+.league-select {
+  width: 100%; padding: 10px 36px 10px 12px;
+  background: var(--ib); border: 2px solid var(--mb);
+  border-radius: 8px; color: var(--bl);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px; font-weight: 700;
+  appearance: none; -webkit-appearance: none;
+  cursor: pointer;
+}
+.select-arrow {
+  position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--mb); pointer-events: none; font-size: 14px;
+}
+
+/* ── TEAM INPUT GRID ── */
+.team-header {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.team-header.a { color: var(--ac); }
+.team-header.b { color: var(--lb); }
+
+.team-name-input {
+  width: 100%; padding: 8px 12px;
+  background: var(--ib); border: 2px solid var(--mb);
+  border-radius: 8px; color: var(--bl);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 700;
+  margin-bottom: 10px;
+}
+.team-name-input::placeholder { color: var(--mg); }
+
+.game-row { margin-bottom: 10px; }
+.game-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 700;
+  color: var(--mg); text-transform: uppercase;
+  letter-spacing: .5px; margin-bottom: 4px;
+}
+.input-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.input-grid-3 {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+.input-group { display: flex; flex-direction: column; gap: 3px; }
+.input-label {
+  font-size: 10px; font-weight: 600;
+  color: var(--mg); text-transform: uppercase; letter-spacing: .3px;
+}
+.input-field {
+  width: 100%; padding: 9px 10px;
+  background: var(--ib); border: 1.5px solid #CBD5E1;
+  border-radius: 7px; color: var(--dn);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 700;
+  transition: border-color .2s;
+}
+.input-field:focus { outline: none; border-color: var(--mb); background: #DBEAFE; }
+.input-field.calc {
+  background: var(--cb); border-color: var(--gf);
+  color: var(--gd);
+}
+.input-field.pct { color: var(--rd); }
+
+.total-pts-display {
+  background: var(--cb); border: 1.5px solid var(--gf);
+  border-radius: 7px; padding: 9px 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 800;
+  color: var(--gd); text-align: center;
+}
+
+/* ── DATA CHECK BANNER ── */
+.data-check {
+  border-radius: 8px; padding: 10px 14px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.data-check.ok { background: var(--gc); color: var(--gd); border: 1.5px solid var(--gf); }
+.data-check.bad { background: var(--rc); color: var(--rd); border: 1.5px solid var(--rf); }
+
+/* ── RATING DISPLAY ── */
+.rating-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rating-item {
+  background: var(--dn); border-radius: 8px;
+  padding: 10px; border: 1px solid #253A55;
+}
+.rating-item-label {
+  font-size: 10px; font-weight: 600; color: var(--mg);
+  text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px;
+}
+.rating-item-bar {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
+}
+.rating-bar-track {
+  flex: 1; height: 6px; background: #1E3A5F; border-radius: 3px; overflow: hidden;
+}
+.rating-bar-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--mb), var(--ac));
+  transition: width .4s ease;
+}
+.rating-score {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 900; color: var(--ac);
+}
+.rating-max { font-size: 11px; color: var(--mg); }
+
+/* ── SCORE DISPLAY ── */
+.score-display {
+  display: flex; gap: 8px; margin-bottom: 12px;
+}
+.score-box {
+  flex: 1; border-radius: 10px; padding: 14px 10px;
+  text-align: center; border: 2px solid transparent;
+}
+.score-box.team-a { background: linear-gradient(135deg, var(--bl), #2A4A70); border-color: var(--ac); }
+.score-box.team-b { background: linear-gradient(135deg, var(--mb), #3B72C4); border-color: var(--lb); }
+.score-box.combined { background: linear-gradient(135deg, #0F2337, #1A3050); border-color: var(--ac); }
+.score-box-label {
+  font-size: 10px; font-weight: 600; color: var(--mg);
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px;
+}
+.score-box-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 800; color: var(--wh);
+  margin-bottom: 6px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.score-box-number {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 36px; font-weight: 900; line-height: 1;
+  color: var(--ac);
+}
+.score-box-denom { font-size: 13px; color: var(--mg); }
+
+/* ── CLASSIFICATION PILL ── */
+.classification {
+  border-radius: 10px; padding: 14px;
+  text-align: center; margin-bottom: 12px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 900;
+  letter-spacing: 1px; text-transform: uppercase;
+  border: 2px solid transparent;
+}
+.classification.fast { background: linear-gradient(135deg, #14532D, #166534); border-color: #16A34A; color: #DCFCE7; }
+.classification.mixed { background: linear-gradient(135deg, #78350F, #92400E); border-color: #D97706; color: #FEF9C3; }
+.classification.slow { background: linear-gradient(135deg, #7F1D1D, #991B1B); border-color: #DC2626; color: #FEE2E2; }
+.classification.invalid { background: linear-gradient(135deg, #1E293B, #334155); border-color: #475569; color: #94A3B8; }
+
+/* ── ALERT ITEMS ── */
+.alert-item {
+  border-radius: 8px; padding: 10px 12px;
+  margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px;
+  font-size: 12px; font-weight: 500; line-height: 1.4;
+}
+.alert-item.warn { background: var(--yc); color: var(--yd); border: 1.5px solid var(--yf); }
+.alert-item.ok   { background: var(--gc); color: var(--gd); border: 1.5px solid var(--gf); }
+.alert-item.err  { background: var(--rc); color: var(--rd); border: 1.5px solid var(--rf); }
+.alert-item.info { background: var(--pc); color: var(--pu); border: 1.5px solid #8B5CF6; }
+.alert-item.blue { background: #DBEAFE; color: var(--bl); border: 1.5px solid var(--mb); }
+.alert-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .5px;
+  display: block; margin-bottom: 2px; opacity: .7;
+}
+
+/* ── SUGGESTION BOX ── */
+.suggestion-main {
+  border-radius: 10px; padding: 16px;
+  margin-bottom: 8px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 800;
+  line-height: 1.3; border: 2px solid var(--ac);
+  background: linear-gradient(135deg, #1A2F1A, #0F2337);
+}
+.suggestion-secondary {
+  border-radius: 8px; padding: 12px;
+  margin-bottom: 8px;
+  font-size: 13px; font-weight: 500;
+  background: var(--nv); border: 1px solid #253A55;
+  color: var(--lg);
+}
+
+/* ── TRAP METERS ── */
+.meter-row {
+  display: flex; gap: 8px; margin-bottom: 12px;
+}
+.meter-box {
+  flex: 1; background: var(--dn); border-radius: 10px;
+  padding: 12px; text-align: center;
+  border: 1.5px solid #253A55;
+}
+.meter-label {
+  font-size: 10px; font-weight: 600; color: var(--mg);
+  text-transform: uppercase; letter-spacing: .3px; margin-bottom: 6px;
+}
+.meter-value {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px; font-weight: 900;
+}
+.meter-value.trap { color: var(--yf); }
+.meter-value.conf { color: var(--gf); }
+.meter-value.danger { color: var(--rf); }
+
+/* ── Q1 TRACKER ── */
+.q1-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.q1-result {
+  border-radius: 8px; padding: 12px;
+  background: var(--dn); border: 1px solid #253A55;
+  text-align: center;
+}
+.q1-result-label { font-size: 10px; color: var(--mg); text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+.q1-result-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px; font-weight: 900; color: var(--ac);
+}
+
+/* ── FIXTURE LOG ── */
+.fixture-item {
+  border-radius: 10px; padding: 12px;
+  margin-bottom: 8px;
+  background: var(--nv); border: 1px solid #253A55;
+}
+.fixture-top {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; margin-bottom: 8px;
+}
+.fixture-teams {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 800; color: var(--wh);
+}
+.fixture-date { font-size: 11px; color: var(--mg); }
+.fixture-scores { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.fixture-score-chip {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  padding: 3px 8px; border-radius: 6px;
+  background: var(--dn); color: var(--mg);
+}
+.fixture-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 800;
+  padding: 4px 10px; border-radius: 6px;
+  text-transform: uppercase;
+}
+.fixture-badge.fast { background: var(--gc); color: var(--gd); }
+.fixture-badge.mixed { background: var(--yc); color: var(--yd); }
+.fixture-badge.slow { background: var(--rc); color: var(--rd); }
+.fixture-badge.invalid { background: var(--lg); color: var(--dg); }
+.fixture-delete {
+  background: none; border: none; color: var(--mg);
+  font-size: 18px; cursor: pointer; padding: 4px;
+  line-height: 1;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  width: 100%; padding: 14px;
+  border: none; border-radius: 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px;
+  cursor: pointer; transition: transform .1s, opacity .2s;
+}
+.btn:active { transform: scale(0.98); opacity: .9; }
+.btn-primary { background: linear-gradient(135deg, var(--mb), var(--lb)); color: var(--wh); }
+.btn-accent  { background: linear-gradient(135deg, var(--ac), var(--ac2)); color: var(--dn); }
+.btn-danger  { background: linear-gradient(135deg, var(--rd), var(--rf)); color: var(--wh); }
+.btn-ghost   { background: transparent; border: 2px solid var(--mg); color: var(--mg); }
+
+/* ── TABS ── */
+.tab-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.tab-btn {
+  flex: 1; padding: 8px 4px;
+  background: var(--nv); border: 1.5px solid #253A55;
+  border-radius: 8px; color: var(--mg);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.tab-btn.active { background: var(--mb); border-color: var(--mb); color: var(--wh); }
+
+/* ── MISC ── */
+.section-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--mg); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.section-title::after {
+  content: ''; flex: 1; height: 1px; background: #1E3A5F;
+}
+.empty-state {
+  text-align: center; padding: 32px 16px;
+  color: var(--mg);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-text { font-size: 14px; font-weight: 500; }
+
+.divider { height: 1px; background: #1E3A5F; margin: 12px 0; }
+.small-note {
+  font-size: 11px; color: var(--mg); text-align: center;
+  padding: 8px; line-height: 1.5;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--gd); color: var(--wh);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px; font-weight: 700;
+  padding: 10px 20px; border-radius: 20px;
+  z-index: 999; opacity: 0; transition: opacity .3s;
+  white-space: nowrap; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ── SCROLL RESTORE ── */
+.page { animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── H2H INPUT ── */
+.h2h-row { display: flex; align-items: center; gap: 10px; }
+.h2h-row .input-field { flex: 1; }
+.h2h-bonus-chip {
+  background: var(--ob); color: var(--or);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 900;
+  padding: 9px 14px; border-radius: 7px;
+  border: 1.5px solid var(--or); white-space: nowrap;
+}
+
+/* ── LEAGUE RANGE CHIP ── */
+.league-range-chip {
+  background: var(--ib); color: var(--mb);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  padding: 6px 12px; border-radius: 20px;
+  border: 1.5px solid var(--lb);
+  display: inline-block; margin-top: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-title">🏀 BMA v3</div>
+    <div class="topbar-sub">Basketball Matchup Analyzer</div>
+  </div>
+  <div class="topbar-badge">v3.0</div>
+</div>
+
+<!-- PAGES -->
+
+<!-- ══════════ PAGE: INPUT ══════════ -->
+<div class="page active" id="page-input">
+
+  <!-- League + Controls -->
+  <div class="card">
+    <div class="card-header amber">
+      <span>⚙️</span>
+      <span class="card-header-title">Match Setup</span>
+    </div>
+    <div class="card-body">
+      <div class="input-group" style="margin-bottom:10px">
+        <span class="input-label">League Preset</span>
+        <div class="league-select-wrap">
+          <select class="league-select" id="leagueSelect" onchange="onLeagueChange()">
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <div id="leagueRangeChip" class="league-range-chip">— pts</div>
+      </div>
+      <div class="input-group">
+        <span class="input-label">Recent H2H Total Points (optional)</span>
+        <div class="h2h-row">
+          <input type="number" class="input-field" id="h2hInput" placeholder="e.g. 182" oninput="onH2HChange()">
+          <div class="h2h-bonus-chip" id="h2hBonus">+0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team A -->
+  <div class="card">
+    <div class="card-header">
+      <span>🏀</span>
+      <span class="card-header-title" style="color:var(--ac)">Team A — Last 3 Games</span>
+    </div>
+    <div class="card-body">
+      <input type="text" class="team-name-input" id="teamAName" placeholder="Team A Name" value="TEAM A" oninput="onInputChange()">
+      <div id="teamADataCheck" class="data-check ok">✅ Fill all 3 games</div>
+
+      <!-- Games A -->
+      <div id="teamAGames"></div>
+
+      <!-- Defensive stats A -->
+      <div class="divider"></div>
+      <div class="section-title">Defensive Stats (All 3 Games)</div>
+      <div id="teamADefGrid"></div>
+    </div>
+  </div>
+
+  <!-- Team B -->
+  <div class="card">
+    <div class="card-header" style="background:linear-gradient(135deg,var(--mb),#3B72C4)">
+      <span>🏀</span>
+      <span class="card-header-title" style="color:#DBEAFE">Team B — Last 3 Games</span>
+    </div>
+    <div class="card-body">
+      <input type="text" class="team-name-input" id="teamBName" placeholder="Team B Name" value="TEAM B" oninput="onInputChange()">
+      <div id="teamBDataCheck" class="data-check ok">✅ Fill all 3 games</div>
+
+      <div id="teamBGames"></div>
+
+      <div class="divider"></div>
+      <div class="section-title">Defensive Stats (All 3 Games)</div>
+      <div id="teamBDefGrid"></div>
+    </div>
+  </div>
+
+  <button class="btn btn-accent" onclick="navigateTo('analysis')">
+    ⚡ ANALYZE MATCHUP →
+  </button>
+  <div class="small-note">All data saved automatically to your device</div>
+</div>
+
+<!-- ══════════ PAGE: ANALYSIS ══════════ -->
+<div class="page" id="page-analysis">
+
+  <!-- Scores -->
+  <div id="dataLockout" style="display:none" class="data-check bad" style="margin-bottom:12px">
+    ⛔ INCOMPLETE DATA — Return to Input and fill all 3 games for both teams
+  </div>
+
+  <div class="score-display" id="scoreDisplay"></div>
+  <div class="classification invalid" id="classificationBadge">— Enter data —</div>
+
+  <!-- Rating breakdown -->
+  <div class="card">
+    <div class="card-header green">
+      <span>📊</span>
+      <span class="card-header-title">Rating Breakdown</span>
+    </div>
+    <div class="card-body">
+      <div class="tab-row">
+        <button class="tab-btn active" id="ratingTabA" onclick="showRatingTab('a')">Team A</button>
+        <button class="tab-btn" id="ratingTabB" onclick="showRatingTab('b')">Team B</button>
+      </div>
+      <div id="ratingGridA" class="rating-grid"></div>
+      <div id="ratingGridB" class="rating-grid" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Tempo + Meters -->
+  <div class="card">
+    <div class="card-header amber">
+      <span>⚡</span>
+      <span class="card-header-title">Tempo Control</span>
+    </div>
+    <div class="card-body">
+      <div id="tempoControl" class="suggestion-secondary" style="text-align:center;font-weight:700;font-size:15px"></div>
+      <div class="meter-row">
+        <div class="meter-box">
+          <div class="meter-label">Trap Risk</div>
+          <div class="meter-value trap" id="trapPct">—</div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-label">Confidence</div>
+          <div class="meter-value conf" id="confPct">—</div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-label">OT Risk</div>
+          <div class="meter-value" id="otRisk" style="color:var(--mg)">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trap Alerts -->
+  <div class="card">
+    <div class="card-header red">
+      <span>🚨</span>
+      <span class="card-header-title">Alert System (9 Checks)</span>
+    </div>
+    <div class="card-body" id="alertsContainer"></div>
+  </div>
+
+  <!-- Suggestion -->
+  <div class="card">
+    <div class="card-header" style="background:linear-gradient(135deg,#78350F,#B45309)">
+      <span>🎯</span>
+      <span class="card-header-title">Auto Suggestion</span>
+    </div>
+    <div class="card-body">
+      <div class="suggestion-main" id="mainSuggestion">—</div>
+      <div class="suggestion-secondary" id="secondarySuggestion">—</div>
+      <div id="mixedGuide" style="display:none" class="alert-item warn">
+        <div>
+          <span class="alert-label">Mixed Zone 5–7 Guide</span>
+          📌 (1) Check if both teams same style (2) Q1 combined ≥ league Q1 fast threshold? (3) Line moving up? (4) OT risk flagged? If Q1 is slow → lean under regardless of pre-game score.
+        </div>
+      </div>
+      <div id="trapCaveat" style="display:none" class="alert-item info">
+        <div>
+          <span class="alert-label">0% Trap Caveat</span>
+          ⚠️ 0% trap risk does NOT guarantee safety. Verify volume data is complete. Check for OT risk and single-game shooting outliers.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save to Log -->
+  <button class="btn btn-accent" id="saveToLogBtn" onclick="saveToLog()">
+    💾 SAVE TO FIXTURE LOG
+  </button>
+</div>
+
+<!-- ══════════ PAGE: Q1 TRACKER ══════════ -->
+<div class="page" id="page-q1">
+
+  <div class="card">
+    <div class="card-header red">
+      <span>🔴</span>
+      <span class="card-header-title">Live Q1 Tracker</span>
+    </div>
+    <div class="card-body">
+      <div class="small-note" style="margin-bottom:12px;text-align:left;color:var(--lg)">
+        Enter Q1 data as the game happens. Thresholds auto-adjust to your selected league.
+      </div>
+
+      <div class="input-grid" style="margin-bottom:10px">
+        <div class="input-group">
+          <span class="input-label">Team A Q1 Pts</span>
+          <input type="number" class="input-field" id="q1A" placeholder="e.g. 28" oninput="calcQ1()">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Team B Q1 Pts</span>
+          <input type="number" class="input-field" id="q1B" placeholder="e.g. 24" oninput="calcQ1()">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Team A Q1 FGA</span>
+          <input type="number" class="input-field" id="q1AFGA" placeholder="e.g. 22" oninput="calcQ1()">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Team B Q1 FGA</span>
+          <input type="number" class="input-field" id="q1BFGA" placeholder="e.g. 20" oninput="calcQ1()">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Team A Q1 3PA</span>
+          <input type="number" class="input-field" id="q1A3PA" placeholder="e.g. 8" oninput="calcQ1()">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Team B Q1 3PA</span>
+          <input type="number" class="input-field" id="q1B3PA" placeholder="e.g. 7" oninput="calcQ1()">
+        </div>
+      </div>
+
+      <div class="q1-grid">
+        <div class="q1-result">
+          <div class="q1-result-label">Combined Q1</div>
+          <div class="q1-result-val" id="q1Combined">—</div>
+        </div>
+        <div class="q1-result">
+          <div class="q1-result-label">Projected Total</div>
+          <div class="q1-result-val" id="q1Projected">—</div>
+        </div>
+        <div class="q1-result">
+          <div class="q1-result-label">Combined FGA</div>
+          <div class="q1-result-val" id="q1FGACombined">—</div>
+        </div>
+        <div class="q1-result">
+          <div class="q1-result-label">Combined 3PA</div>
+          <div class="q1-result-val" id="q1TPACombined">—</div>
+        </div>
+      </div>
+
+      <div id="q1Assessment" class="classification invalid" style="margin-top:10px;font-size:16px">
+        Enter Q1 data above
+      </div>
+      <div id="q1LiveCall" class="suggestion-main" style="margin-top:10px;font-size:16px">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span>📋</span>
+      <span class="card-header-title">Q1 Benchmarks by League</span>
+    </div>
+    <div class="card-body" id="q1Benchmarks"></div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: FIXTURE LOG ══════════ -->
+<div class="page" id="page-log">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap">
+    <div class="section-title" style="margin-bottom:0;flex:1">Saved Fixtures</div>
+    <button class="btn btn-ghost" style="width:auto;padding:6px 12px;font-size:12px" onclick="printFixtures()">
+      🖨 Print / PDF
+    </button>
+    <button class="btn btn-ghost" style="width:auto;padding:6px 12px;font-size:12px" onclick="clearAllFixtures()">
+      Clear All
+    </button>
+  </div>
+
+  <div id="fixtureList"></div>
+
+  <div id="fixtureEmpty" class="empty-state">
+    <div class="empty-icon">📋</div>
+    <div class="empty-text">No fixtures saved yet.<br>Analyze a matchup and tap<br>"Save to Fixture Log".</div>
+  </div>
+
+  <div id="fixtureStats" style="display:none" class="card" >
+    <div class="card-header green">
+      <span>📈</span>
+      <span class="card-header-title">Log Statistics</span>
+    </div>
+    <div class="card-body" id="fixtureStatsBody"></div>
+  </div>
+</div>
+
+
+<!-- ══════════ PAGE: PREDICTIONS ══════════ -->
+<div class="page" id="page-predictions">
+  <div class="card">
+    <div class="card-header purple">
+      <span>🎯</span>
+      <span class="card-header-title">Daily Prediction Feed</span>
+    </div>
+    <div class="card-body">
+      <div id="predictionFeed"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: GUIDE ══════════ -->
+<div class="page" id="page-guide">
+  <div class="card">
+    <div class="card-header amber">
+      <span>📖</span>
+      <span class="card-header-title">How to Use v3.0</span>
+    </div>
+    <div class="card-body">
+      <div id="guideContent"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header purple">
+      <span>🌍</span>
+      <span class="card-header-title">League Reference</span>
+    </div>
+    <div class="card-body" id="leagueRefContent"></div>
+  </div>
+  <div class="card">
+    <div class="card-header" style="background:linear-gradient(135deg,var(--or),#C2410C)">
+      <span>📝</span>
+      <span class="card-header-title">v3.0 Upgrade Log</span>
+    </div>
+    <div class="card-body" id="upgradeLogContent"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-input" onclick="navigateTo('input')">
+    <span class="nav-icon">✏️</span>
+    <span class="nav-label">Input</span>
+  </button>
+  <button class="nav-btn" id="nav-analysis" onclick="navigateTo('analysis')">
+    <span class="nav-icon">📊</span>
+    <span class="nav-label">Analysis</span>
+  </button>
+  <button class="nav-btn" id="nav-q1" onclick="navigateTo('q1')">
+    <span class="nav-icon">🔴</span>
+    <span class="nav-label">Q1 Live</span>
+  </button>
+  <button class="nav-btn" id="nav-log" onclick="navigateTo('log')">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">Log</span>
+  </button>
+  <button class="nav-btn" id="nav-predictions" onclick="navigateTo('predictions')">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-label">Predictions</span>
+  </button>
+  <button class="nav-btn" id="nav-guide" onclick="navigateTo('guide')">
+    <span class="nav-icon">📖</span>
+    <span class="nav-label">Guide</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// LEAGUE DATA
+// ═══════════════════════════════════════════════════════════════════════
+const LEAGUES = {
+  "NBA":                     {pHi:215,pMid:200,pLo:185,fHi:88,fMid:82,fLo:75,tHi:33,tLo:27,q1F:28,q1S:22,range:"215–230"},
+  "EuroLeague":              {pHi:175,pMid:165,pLo:155,fHi:77,fMid:72,fLo:67,tHi:27,tLo:22,q1F:25,q1S:20,range:"155–175"},
+  "FIBA Champions League":   {pHi:170,pMid:160,pLo:150,fHi:75,fMid:70,fLo:65,tHi:26,tLo:21,q1F:24,q1S:19,range:"150–170"},
+  "BBL (German)":            {pHi:175,pMid:165,pLo:155,fHi:76,fMid:71,fLo:66,tHi:27,tLo:22,q1F:25,q1S:20,range:"160–175"},
+  "Lithuanian LKL":          {pHi:165,pMid:155,pLo:145,fHi:72,fMid:67,fLo:62,tHi:25,tLo:20,q1F:23,q1S:18,range:"155–170"},
+  "Georgian League":         {pHi:160,pMid:150,pLo:140,fHi:70,fMid:65,fLo:60,tHi:24,tLo:19,q1F:22,q1S:17,range:"145–165"},
+  "Turkish BSL":             {pHi:175,pMid:165,pLo:155,fHi:77,fMid:72,fLo:67,tHi:28,tLo:23,q1F:25,q1S:20,range:"165–180"},
+  "Spanish ACB":             {pHi:170,pMid:160,pLo:150,fHi:76,fMid:71,fLo:66,tHi:27,tLo:22,q1F:24,q1S:19,range:"160–175"},
+  "Adriatic (ABA)":          {pHi:165,pMid:155,pLo:145,fHi:73,fMid:68,fLo:63,tHi:26,tLo:21,q1F:23,q1S:18,range:"155–170"},
+  "NCAA":                    {pHi:160,pMid:150,pLo:140,fHi:66,fMid:61,fLo:56,tHi:22,tLo:17,q1F:23,q1S:18,range:"145–165"},
+  "Israeli BSL":             {pHi:170,pMid:160,pLo:150,fHi:75,fMid:70,fLo:65,tHi:27,tLo:22,q1F:24,q1S:19,range:"160–175"},
+  "Greek ESAKE":             {pHi:165,pMid:155,pLo:145,fHi:74,fMid:69,fLo:64,tHi:26,tLo:21,q1F:23,q1S:18,range:"155–170"},
+  "French Pro A":            {pHi:168,pMid:158,pLo:148,fHi:75,fMid:70,fLo:65,tHi:27,tLo:22,q1F:24,q1S:19,range:"158–172"},
+  "Italian Lega Basket":     {pHi:170,pMid:160,pLo:150,fHi:76,fMid:71,fLo:66,tHi:27,tLo:22,q1F:24,q1S:19,range:"160–175"},
+  "Czech NBL":               {pHi:158,pMid:148,pLo:138,fHi:70,fMid:65,fLo:60,tHi:24,tLo:19,q1F:22,q1S:17,range:"140–160"},
+  "Swiss NLA":               {pHi:155,pMid:145,pLo:135,fHi:68,fMid:63,fLo:58,tHi:23,tLo:18,q1F:21,q1S:16,range:"135–155"},
+  "Belgian EuroMillions":    {pHi:160,pMid:150,pLo:140,fHi:70,fMid:65,fLo:60,tHi:24,tLo:19,q1F:22,q1S:17,range:"140–160"},
+  "Dutch DBL":               {pHi:162,pMid:152,pLo:142,fHi:71,fMid:66,fLo:61,tHi:24,tLo:19,q1F:22,q1S:17,range:"142–162"},
+  "Polish PLK":              {pHi:163,pMid:153,pLo:143,fHi:72,fMid:67,fLo:62,tHi:25,tLo:20,q1F:23,q1S:18,range:"145–163"},
+  "Hungarian NB I/A":        {pHi:155,pMid:145,pLo:135,fHi:68,fMid:63,fLo:58,tHi:23,tLo:18,q1F:21,q1S:16,range:"135–155"},
+  "Romanian LNBM":           {pHi:153,pMid:143,pLo:133,fHi:67,fMid:62,fLo:57,tHi:22,tLo:17,q1F:20,q1S:16,range:"133–153"},
+  "Portuguese LPB":          {pHi:155,pMid:145,pLo:135,fHi:68,fMid:63,fLo:58,tHi:22,tLo:17,q1F:21,q1S:16,range:"135–155"},
+  "Austrian ABL":            {pHi:157,pMid:147,pLo:137,fHi:69,fMid:64,fLo:59,tHi:23,tLo:18,q1F:21,q1S:16,range:"137–157"},
+  "Slovenian Liga Nova KBM": {pHi:160,pMid:150,pLo:140,fHi:70,fMid:65,fLo:60,tHi:24,tLo:19,q1F:22,q1S:17,range:"140–160"},
+  "Bosnian Premier League":  {pHi:153,pMid:143,pLo:133,fHi:67,fMid:62,fLo:57,tHi:22,tLo:17,q1F:20,q1S:15,range:"133–153"},
+  "Serbian KLS":             {pHi:160,pMid:150,pLo:140,fHi:71,fMid:66,fLo:61,tHi:24,tLo:19,q1F:22,q1S:17,range:"142–162"},
+  "Macedonian NLB":          {pHi:152,pMid:142,pLo:132,fHi:66,fMid:61,fLo:56,tHi:21,tLo:16,q1F:20,q1S:15,range:"130–152"},
+  "Ukrainian SUPERLEAGUE":   {pHi:158,pMid:148,pLo:138,fHi:70,fMid:65,fLo:60,tHi:24,tLo:19,q1F:22,q1S:17,range:"138–158"},
+  "VTB United League":       {pHi:168,pMid:158,pLo:148,fHi:75,fMid:70,fLo:65,tHi:27,tLo:22,q1F:24,q1S:19,range:"155–170"},
+  "Low-Tier / Unknown":      {pHi:150,pMid:140,pLo:130,fHi:65,fMid:60,fLo:55,tHi:21,tLo:16,q1F:20,q1S:15,range:"130–150"},
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════
+let state = {
+  league: "EuroLeague",
+  teamAName: "TEAM A",
+  teamBName: "TEAM B",
+  gamesA: [{ts:0,os:0,fga:0,tpa:0},{ts:0,os:0,fga:0,tpa:0},{ts:0,os:0,fga:0,tpa:0}],
+  gamesB: [{ts:0,os:0,fga:0,tpa:0},{ts:0,os:0,fga:0,tpa:0},{ts:0,os:0,fga:0,tpa:0}],
+  defA: [{fgPct:0,ast:0},{fgPct:0,ast:0},{fgPct:0,ast:0}],
+  defB: [{fgPct:0,ast:0},{fgPct:0,ast:0},{fgPct:0,ast:0}],
+  h2h: null,
+  analysis: null,
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// LOCALSTORAGE
+// ═══════════════════════════════════════════════════════════════════════
+function saveState() {
+  try { localStorage.setItem('bma_v3_state', JSON.stringify(state)); } catch(e){}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('bma_v3_state');
+    if (s) { const p = JSON.parse(s); Object.assign(state, p); }
+  } catch(e){}
+}
+function getFixtures() {
+  try { return JSON.parse(localStorage.getItem('bma_v3_fixtures') || '[]'); } catch(e){ return []; }
+}
+function saveFixtures(arr) {
+  try { localStorage.setItem('bma_v3_fixtures', JSON.stringify(arr)); } catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  if (page === 'analysis') runAnalysis();
+  if (page === 'log') renderFixtureLog();
+  if (page === 'predictions') renderPredictions();
+  if (page === 'guide') renderGuide();
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// BUILD INPUT UI
+// ═══════════════════════════════════════════════════════════════════════
+function buildInputUI() {
+  // League select
+  const sel = document.getElementById('leagueSelect');
+  sel.innerHTML = Object.keys(LEAGUES).map(l =>
+    `<option value="${l}" ${l===state.league?'selected':''}>${l}</option>`
+  ).join('');
+
+  updateLeagueChip();
+  updateH2HBonus();
+
+  document.getElementById('teamAName').value = state.teamAName;
+  document.getElementById('teamBName').value = state.teamBName;
+
+  buildGameInputs('A');
+  buildGameInputs('B');
+  buildDefInputs('A');
+  buildDefInputs('B');
+}
+
+function buildGameInputs(team) {
+  const games = team === 'A' ? state.gamesA : state.gamesB;
+  const container = document.getElementById(`team${team}Games`);
+  container.innerHTML = '';
+
+  games.forEach((g, i) => {
+    const totalPts = (g.ts && g.os) ? g.ts + g.os : '—';
+    const div = document.createElement('div');
+    div.className = 'game-row';
+    div.innerHTML = `
+      <div class="game-label">Game ${i+1}</div>
+      <div class="input-grid-3" style="margin-bottom:6px">
+        <div class="input-group">
+          <span class="input-label">Team Score</span>
+          <input type="number" class="input-field" id="g${team}${i}ts"
+            value="${g.ts||''}" placeholder="105"
+            oninput="updateGame('${team}',${i},'ts',this.value)">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Opp Score</span>
+          <input type="number" class="input-field" id="g${team}${i}os"
+            value="${g.os||''}" placeholder="98"
+            oninput="updateGame('${team}',${i},'os',this.value)">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Total Pts</span>
+          <div class="total-pts-display" id="tp${team}${i}">${totalPts}</div>
+        </div>
+      </div>
+      <div class="input-grid">
+        <div class="input-group">
+          <span class="input-label">FGA</span>
+          <input type="number" class="input-field" id="g${team}${i}fga"
+            value="${g.fga||''}" placeholder="88"
+            oninput="updateGame('${team}',${i},'fga',this.value)">
+        </div>
+        <div class="input-group">
+          <span class="input-label">3PA</span>
+          <input type="number" class="input-field" id="g${team}${i}tpa"
+            value="${g.tpa||''}" placeholder="32"
+            oninput="updateGame('${team}',${i},'tpa',this.value)">
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function buildDefInputs(team) {
+  const defs = team === 'A' ? state.defA : state.defB;
+  const container = document.getElementById(`team${team}DefGrid`);
+  container.innerHTML = '';
+
+  defs.forEach((d, i) => {
+    const div = document.createElement('div');
+    div.className = 'game-row';
+    div.innerHTML = `
+      <div class="game-label">Game ${i+1} Defense</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <span class="input-label">FG% Allowed (e.g. 0.47)</span>
+          <input type="number" step="0.01" min="0" max="1" class="input-field pct"
+            id="d${team}${i}fg" value="${d.fgPct||''}" placeholder="0.47"
+            oninput="updateDef('${team}',${i},'fgPct',this.value)">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Assists Allowed</span>
+          <input type="number" class="input-field" id="d${team}${i}ast"
+            value="${d.ast||''}" placeholder="22"
+            oninput="updateDef('${team}',${i},'ast',this.value)">
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function updateGame(team, idx, field, val) {
+  const arr = team === 'A' ? state.gamesA : state.gamesB;
+  arr[idx][field] = parseFloat(val) || 0;
+  // update total pts display
+  const g = arr[idx];
+  const tp = (g.ts && g.os) ? g.ts + g.os : '—';
+  const el = document.getElementById(`tp${team}${idx}`);
+  if (el) el.textContent = tp;
+  checkDataCompleteness();
+  saveState();
+}
+
+function updateDef(team, idx, field, val) {
+  const arr = team === 'A' ? state.defA : state.defB;
+  arr[idx][field] = parseFloat(val) || 0;
+  saveState();
+}
+
+function onLeagueChange() {
+  state.league = document.getElementById('leagueSelect').value;
+  updateLeagueChip();
+  saveState();
+}
+
+function updateLeagueChip() {
+  const L = LEAGUES[state.league];
+  document.getElementById('leagueRangeChip').textContent = `Typical: ${L.range} pts`;
+}
+
+function onH2HChange() {
+  const v = parseFloat(document.getElementById('h2hInput').value);
+  state.h2h = isNaN(v) ? null : v;
+  updateH2HBonus();
+  saveState();
+}
+
+function updateH2HBonus() {
+  const L = LEAGUES[state.league];
+  let bonus = 0;
+  if (state.h2h !== null) {
+    if (state.h2h >= L.pHi) bonus = 2;
+    else if (state.h2h >= L.pMid) bonus = 1;
+  }
+  document.getElementById('h2hBonus').textContent = `+${bonus}`;
+  document.getElementById('h2hInput').value = state.h2h !== null ? state.h2h : '';
+}
+
+function onInputChange() {
+  state.teamAName = document.getElementById('teamAName').value || 'TEAM A';
+  state.teamBName = document.getElementById('teamBName').value || 'TEAM B';
+  saveState();
+}
+
+function checkDataCompleteness() {
+  const aComplete = state.gamesA.every(g => g.ts && g.os && g.fga);
+  const bComplete = state.gamesB.every(g => g.ts && g.os && g.fga);
+  const elA = document.getElementById('teamADataCheck');
+  const elB = document.getElementById('teamBDataCheck');
+  if (elA) {
+    elA.className = `data-check ${aComplete ? 'ok' : 'bad'}`;
+    elA.textContent = aComplete ? '✅ Team A data complete' : '⛔ Fill all 3 games (Score + FGA required)';
+  }
+  if (elB) {
+    elB.className = `data-check ${bComplete ? 'ok' : 'bad'}`;
+    elB.textContent = bComplete ? '✅ Team B data complete' : '⛔ Fill all 3 games (Score + FGA required)';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// CORE ANALYSIS ENGINE
+// ═══════════════════════════════════════════════════════════════════════
+function avg(arr) { return arr.reduce((a,b)=>a+b,0)/arr.length; }
+
+function calcRatings() {
+  const L = LEAGUES[state.league];
+  const gA = state.gamesA, gB = state.gamesB;
+  const dA = state.defA, dB = state.defB;
+
+  const aComplete = gA.every(g => g.ts && g.os && g.fga);
+  const bComplete = gB.every(g => g.ts && g.os && g.fga);
+
+  if (!aComplete || !bComplete) return { invalid: true };
+
+  // Averages
+  const avgPtsA = avg(gA.map(g => g.ts + g.os));
+  const avgFGAA = avg(gA.map(g => g.fga));
+  const avgTPAA = avg(gA.map(g => g.tpa));
+  const avgFGPctA = avg(dA.map(d => d.fgPct));
+  const avgAstA = avg(dA.map(d => d.ast));
+
+  const avgPtsB = avg(gB.map(g => g.ts + g.os));
+  const avgFGAB = avg(gB.map(g => g.fga));
+  const avgTPAB = avg(gB.map(g => g.tpa));
+  const avgFGPctB = avg(dB.map(d => d.fgPct));
+  const avgAstB = avg(dB.map(d => d.ast));
+
+  // Ratings
+  function ptsScore(v) { return v >= L.pHi ? 3 : v >= L.pMid ? 2 : v >= L.pLo ? 1 : 0; }
+  function fgaScore(v) { return v >= L.fHi ? 3 : v >= L.fMid ? 2 : v >= L.fLo ? 1 : 0; }
+  function tpaScore(v) { return v >= L.tHi ? 2 : v >= L.tLo ? 1 : 0; }
+  function defScore(fgp, ast) {
+    if (fgp >= 0.52 || ast >= 25) return 2;
+    if (fgp >= 0.47 || ast >= 22) return 1;
+    return 0;
+  }
+  function h2hScore() {
+    if (state.h2h === null) return 0;
+    return state.h2h >= L.pHi ? 2 : state.h2h >= L.pMid ? 1 : 0;
+  }
+
+  const r1A = ptsScore(avgPtsA), r2A = fgaScore(avgFGAA), r3A = tpaScore(avgTPAA);
+  const r4A = defScore(avgFGPctA, avgAstA), r5A = h2hScore();
+  const rawA = r1A + r2A + r3A + r4A + r5A;
+  const scoreA = Math.min(10, rawA);
+
+  const r1B = ptsScore(avgPtsB), r2B = fgaScore(avgFGAB), r3B = tpaScore(avgTPAB);
+  const r4B = defScore(avgFGPctB, avgAstB), r5B = h2hScore();
+  const rawB = r1B + r2B + r3B + r4B + r5B;
+  const scoreB = Math.min(10, rawB);
+
+  const combined = parseFloat(((scoreA + scoreB) / 2).toFixed(1));
+
+  // Alerts
+  const alerts = [];
+
+  // 1. Fake Fast
+  if (combined >= 8 && (avgFGAA < 75 || avgTPAA < 27)) {
+    alerts.push({type:'warn',label:'Fake Fast',msg:'High score but low volume. Verify actual game pace!'});
+  } else { alerts.push({type:'ok',label:'Fake Fast',msg:'No fake fast signal'}); }
+
+  // 2. Pace Conflict
+  if (Math.abs(scoreA - scoreB) >= 3) {
+    alerts.push({type:'warn',label:'Pace Conflict',msg:`Teams have opposing styles (diff: ${Math.abs(scoreA-scoreB).toFixed(0)} pts). Combined score unreliable!`});
+  } else { alerts.push({type:'ok',label:'Pace Conflict',msg:'Pace appears consistent'}); }
+
+  // 3. Defense Collapse
+  if ((avgFGPctA >= 0.52 || avgFGPctB >= 0.52) && combined < 6) {
+    alerts.push({type:'warn',label:'Defense Collapse',msg:'Defensive weakness is an outlier. Not sustainable fast pace!'});
+  } else { alerts.push({type:'ok',label:'Defense Collapse',msg:'No defense collapse signal'}); }
+
+  // 4. Low Vol High Eff A
+  if (avgFGAA < 70 && avgFGPctA >= 0.50) {
+    alerts.push({type:'warn',label:'Low Vol High Eff (A)',msg:'Team A: slow pace but efficient. Risky over bet!'});
+  } else { alerts.push({type:'ok',label:'Low Vol High Eff (A)',msg:'Volume/efficiency balanced (Team A)'}); }
+
+  // 5. Low Vol High Eff B
+  if (avgFGAB < 70 && avgFGPctB >= 0.50) {
+    alerts.push({type:'warn',label:'Low Vol High Eff (B)',msg:'Team B: slow pace but efficient. Risky over bet!'});
+  } else { alerts.push({type:'ok',label:'Low Vol High Eff (B)',msg:'Volume/efficiency balanced (Team B)'}); }
+
+  // 6. Ultra Slow (NEW)
+  if (avgTPAA <= 12 || avgTPAB <= 12 || avgPtsA <= 130 || avgPtsB <= 130) {
+    alerts.push({type:'info',label:'⚡ Ultra-Slow [NEW]',msg:'Extremely low volume/total. Strong under. Verify league tier.'});
+  } else { alerts.push({type:'ok',label:'Ultra-Slow',msg:'No Ultra-Slow signal'}); }
+
+  // 7. Combined FGA (NEW)
+  const combFGA = avgFGAA + avgFGAB;
+  if (combFGA < 115) {
+    alerts.push({type:'warn',label:'⚡ Combined FGA [NEW]',msg:`Ultra low combined FGA: ${combFGA.toFixed(0)}. Both teams low volume. Very strong under signal.`});
+  } else { alerts.push({type:'ok',label:'Combined FGA',msg:`Combined FGA: ${combFGA.toFixed(0)} — acceptable`}); }
+
+  // 8. OT Risk (NEW)
+  const otRisk = Math.abs(scoreA - scoreB) <= 1 && combined >= 5;
+  if (otRisk) {
+    alerts.push({type:'warn',label:'⚡ OT Risk [NEW]',msg:'Teams closely matched. Under bets vulnerable to overtime!'});
+  } else { alerts.push({type:'ok',label:'OT Risk',msg:'Low OT risk'}); }
+
+  // 9. Blowout Pattern (NEW)
+  const allGames = [...gA, ...gB];
+  const hasBlowout = allGames.some(g => Math.abs(g.ts - g.os) >= 21);
+  if (hasBlowout) {
+    alerts.push({type:'warn',label:'⚡ Blowout Pattern [NEW]',msg:'Recent blowout detected (21+ pt margin). Potential collapse team. Under likely.'});
+  } else { alerts.push({type:'ok',label:'Blowout Pattern',msg:'No blowout pattern detected'}); }
+
+  const warnCount = alerts.filter(a => a.type === 'warn').length;
+  const trapPct = Math.round(warnCount / 9 * 100);
+  const conf = Math.max(5, Math.min(95,
+    combined >= 8 ? 75 + (combined - 8) * 5 :
+    combined >= 5 ? 45 + (combined - 5) * 10 :
+    20 + combined * 5
+  ) - warnCount * 7);
+
+  // Tempo
+  let tempo;
+  if (Math.abs(scoreA - scoreB) <= 1) tempo = '⚖️ Unstable — Pace Conflict';
+  else if (scoreA > scoreB) tempo = `${state.teamAName} controls pace`;
+  else tempo = `${state.teamBName} controls pace`;
+
+  return {
+    invalid: false,
+    scoreA, scoreB, combined,
+    rawA, rawB,
+    r1A,r2A,r3A,r4A,r5A,
+    r1B,r2B,r3B,r4B,r5B,
+    avgPtsA,avgFGAA,avgTPAA,avgFGPctA,avgAstA,
+    avgPtsB,avgFGAB,avgTPAB,avgFGPctB,avgAstB,
+    alerts, warnCount, trapPct, conf,
+    tempo, otRisk,
+    combFGA,
+  };
+}
+
+function getClassification(score) {
+  if (score >= 8) return {cls:'fast', text:'🟢 FAST — HIGH PACE'};
+  if (score >= 5) return {cls:'mixed', text:'🟡 MIXED / UNSTABLE'};
+  if (score >= 1) return {cls:'slow', text:'🔴 SLOW — LOW PACE'};
+  return {cls:'invalid', text:'⚪ NO DATA'};
+}
+
+function getSuggestion(r, combined) {
+  if (r.trapPct >= 60) return `🚨 HIGH TRAP RISK (${r.warnCount}/9 alerts) — AVOID or CONFIRM LIVE only`;
+  if (combined >= 8 && r.trapPct <= 20) return '🟢 HIGH CONFIDENCE OVER — Strong fast signal, low trap risk';
+  if (combined >= 8) return '🟡 LEAN FAST — Trap alerts active. Confirm with Q1 live data';
+  if (combined >= 7) return '🟡 LEAN FAST — Confirm in Live Q1 before committing';
+  if (combined >= 5) return '🟡 MIXED — CONFIRM LIVE. Do not bet pre-game';
+  if (combined >= 3) return '🔴 LEAN UNDER — Slow game likely';
+  return '🔴 HIGH CONFIDENCE UNDER — Strong slow signal';
+}
+
+function getSecondary(r) {
+  if (Math.abs(r.scoreA - r.scoreB) >= 3) return '⚡ PACE SPLIT — Consider 1st Half Over/Under separately';
+  if (r.avgFGPctA >= 0.50 && r.avgFGPctB >= 0.50) return '🔥 BOTH DEFENSES WEAK — Elevated scoring likely';
+  if (r.otRisk) return '⚠️ OT RISK ACTIVE — Under bets exposed. Line includes OT.';
+  if (r.alerts.find(a => a.label.includes('Blowout') && a.type === 'warn')) return '📉 BLOWOUT PATTERN — Potential collapse. Under favoured';
+  if (r.alerts.find(a => a.label.includes('Ultra') && a.type === 'info')) return '🔵 ULTRA-SLOW — Check league tier. Totals may be 130-155 range';
+  return '📊 Review all alerts before deciding';
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RENDER ANALYSIS
+// ═══════════════════════════════════════════════════════════════════════
+function runAnalysis() {
+  const r = calcRatings();
+  state.analysis = r;
+
+  const lockout = document.getElementById('dataLockout');
+  if (r.invalid) {
+    lockout.style.display = 'flex';
+    document.getElementById('scoreDisplay').innerHTML = '';
+    document.getElementById('classificationBadge').className = 'classification invalid';
+    document.getElementById('classificationBadge').textContent = '⛔ INCOMPLETE DATA — Fill all 3 games';
+    document.getElementById('alertsContainer').innerHTML = '';
+    document.getElementById('mainSuggestion').textContent = '⛔ Cannot analyze — missing game data';
+    document.getElementById('secondarySuggestion').textContent = '';
+    document.getElementById('tempoControl').textContent = '—';
+    document.getElementById('trapPct').textContent = '—';
+    document.getElementById('confPct').textContent = '—';
+    document.getElementById('otRisk').textContent = '—';
+    return;
+  }
+  lockout.style.display = 'none';
+
+  // Scores
+  const sd = document.getElementById('scoreDisplay');
+  sd.innerHTML = `
+    <div class="score-box team-a">
+      <div class="score-box-label">Team A</div>
+      <div class="score-box-name">${state.teamAName}</div>
+      <div class="score-box-number">${r.scoreA}<span class="score-box-denom">/10</span></div>
+    </div>
+    <div class="score-box team-b">
+      <div class="score-box-label">Team B</div>
+      <div class="score-box-name">${state.teamBName}</div>
+      <div class="score-box-number">${r.scoreB}<span class="score-box-denom">/10</span></div>
+    </div>
+    <div class="score-box combined">
+      <div class="score-box-label">Combined</div>
+      <div class="score-box-name">Score</div>
+      <div class="score-box-number">${r.combined}<span class="score-box-denom">/10</span></div>
+    </div>
+  `;
+
+  // Classification
+  const cls = getClassification(r.combined);
+  const badge = document.getElementById('classificationBadge');
+  badge.className = `classification ${cls.cls}`;
+  badge.textContent = cls.text;
+
+  // Ratings
+  const cats = [
+    {label:'Total Pts Trend',max:3},
+    {label:'Shot Volume (FGA)',max:3},
+    {label:'3-Point Volume',max:2},
+    {label:'Defense Weakness',max:2},
+    {label:'H2H Bonus',max:2},
+  ];
+  const scoresA = [r.r1A,r.r2A,r.r3A,r.r4A,r.r5A];
+  const scoresB = [r.r1B,r.r2B,r.r3B,r.r4B,r.r5B];
+
+  ['A','B'].forEach(team => {
+    const scores = team === 'A' ? scoresA : scoresB;
+    const el = document.getElementById(`ratingGrid${team}`);
+    el.innerHTML = cats.map((c,i) => `
+      <div class="rating-item">
+        <div class="rating-item-label">${c.label}</div>
+        <div class="rating-item-bar">
+          <div class="rating-bar-track">
+            <div class="rating-bar-fill" style="width:${scores[i]/c.max*100}%"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:3px">
+          <span class="rating-score">${scores[i]}</span>
+          <span class="rating-max">/ ${c.max}</span>
+        </div>
+      </div>
+    `).join('');
+  });
+
+  // Tempo
+  document.getElementById('tempoControl').textContent = r.tempo;
+  document.getElementById('trapPct').textContent = `${r.trapPct}%`;
+  document.getElementById('trapPct').className = `meter-value ${r.trapPct >= 60 ? 'danger' : r.trapPct >= 30 ? 'trap' : 'conf'}`;
+  document.getElementById('confPct').textContent = `${r.conf}%`;
+  document.getElementById('otRisk').textContent = r.otRisk ? '⚠️ YES' : '✅ Low';
+  document.getElementById('otRisk').style.color = r.otRisk ? 'var(--yf)' : 'var(--gf)';
+
+  // Alerts
+  const ac = document.getElementById('alertsContainer');
+  ac.innerHTML = r.alerts.map(a => `
+    <div class="alert-item ${a.type}">
+      <div>
+        <span class="alert-label">${a.label}</span>
+        ${a.msg}
+      </div>
+    </div>
+  `).join('');
+
+  // Suggestions
+  const sugg = getSuggestion(r, r.combined);
+  document.getElementById('mainSuggestion').textContent = sugg;
+  document.getElementById('secondarySuggestion').textContent = getSecondary(r);
+
+  const mixedGuide = document.getElementById('mixedGuide');
+  const trapCaveat = document.getElementById('trapCaveat');
+  mixedGuide.style.display = (r.combined >= 5 && r.combined < 8) ? 'flex' : 'none';
+  trapCaveat.style.display = (r.trapPct === 0) ? 'flex' : 'none';
+}
+
+function showRatingTab(team) {
+  document.getElementById('ratingGridA').style.display = team === 'a' ? 'grid' : 'none';
+  document.getElementById('ratingGridB').style.display = team === 'b' ? 'grid' : 'none';
+  document.getElementById('ratingTabA').className = `tab-btn ${team==='a'?'active':''}`;
+  document.getElementById('ratingTabB').className = `tab-btn ${team==='b'?'active':''}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Q1 TRACKER
+// ═══════════════════════════════════════════════════════════════════════
+function calcQ1() {
+  const L = LEAGUES[state.league];
+  const a = parseFloat(document.getElementById('q1A').value)||0;
+  const b = parseFloat(document.getElementById('q1B').value)||0;
+  const afga = parseFloat(document.getElementById('q1AFGA').value)||0;
+  const bfga = parseFloat(document.getElementById('q1BFGA').value)||0;
+  const a3pa = parseFloat(document.getElementById('q1A3PA').value)||0;
+  const b3pa = parseFloat(document.getElementById('q1B3PA').value)||0;
+
+  if (!a && !b) {
+    document.getElementById('q1Combined').textContent = '—';
+    document.getElementById('q1Projected').textContent = '—';
+    document.getElementById('q1FGACombined').textContent = '—';
+    document.getElementById('q1TPACombined').textContent = '—';
+    document.getElementById('q1Assessment').className = 'classification invalid';
+    document.getElementById('q1Assessment').textContent = 'Enter Q1 data above';
+    document.getElementById('q1LiveCall').textContent = '—';
+    return;
+  }
+
+  const comb = a + b;
+  const proj = comb * 4;
+  const combFGA = afga + bfga;
+  const combTPA = a3pa + b3pa;
+
+  document.getElementById('q1Combined').textContent = comb;
+  document.getElementById('q1Projected').textContent = proj;
+  document.getElementById('q1FGACombined').textContent = combFGA || '—';
+  document.getElementById('q1TPACombined').textContent = combTPA || '—';
+
+  const assess = document.getElementById('q1Assessment');
+  const liveCall = document.getElementById('q1LiveCall');
+
+  if (comb >= L.q1F) {
+    assess.className = 'classification fast';
+    assess.textContent = `🟢 ON PACE — Fast (≥${L.q1F} threshold)`;
+    liveCall.textContent = '🟢 CONFIRM FAST — Over lean strengthened';
+  } else if (comb < L.q1S) {
+    assess.className = 'classification slow';
+    assess.textContent = `🔴 SLOW PACE — Below ${L.q1S} threshold`;
+    liveCall.textContent = '🔴 SLOW Q1 — Pull back / consider under';
+  } else {
+    assess.className = 'classification mixed';
+    assess.textContent = `🟡 BORDERLINE (${L.q1S}–${L.q1F} zone)`;
+    liveCall.textContent = '🟡 Borderline — wait for Q2 before acting';
+  }
+
+  // Benchmarks
+  renderQ1Benchmarks();
+  renderPredictions();
+}
+
+function renderQ1Benchmarks() {
+  const L = LEAGUES[state.league];
+  const el = document.getElementById('q1Benchmarks');
+  el.innerHTML = `
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--mg);margin-bottom:8px">
+      ${state.league}
+    </div>
+    <div class="input-grid">
+      <div class="alert-item ok" style="flex-direction:column;text-align:center">
+        <span class="alert-label">Q1 Fast</span>
+        <span style="font-size:20px;font-weight:900">≥${L.q1F}</span>
+        <span style="font-size:11px">combined pts</span>
+      </div>
+      <div class="alert-item err" style="flex-direction:column;text-align:center">
+        <span class="alert-label">Q1 Slow</span>
+        <span style="font-size:20px;font-weight:900">&lt;${L.q1S}</span>
+        <span style="font-size:11px">combined pts</span>
+      </div>
+      <div class="alert-item blue" style="flex-direction:column;text-align:center">
+        <span class="alert-label">FGA Fast</span>
+        <span style="font-size:20px;font-weight:900">≥42</span>
+        <span style="font-size:11px">combined</span>
+      </div>
+      <div class="alert-item blue" style="flex-direction:column;text-align:center">
+        <span class="alert-label">3PA Fast</span>
+        <span style="font-size:20px;font-weight:900">≥14</span>
+        <span style="font-size:11px">combined</span>
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// FIXTURE LOG
+// ═══════════════════════════════════════════════════════════════════════
+function saveToLog() {
+  const r = state.analysis;
+  if (!r || r.invalid) {
+    showToast('⛔ Cannot save — incomplete data');
+    return;
+  }
+  const cls = getClassification(r.combined);
+  const fixture = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('en-GB'),
+    league: state.league,
+    teamA: state.teamAName,
+    teamB: state.teamBName,
+    scoreA: r.scoreA,
+    scoreB: r.scoreB,
+    combined: r.combined,
+    classification: cls.cls,
+    suggestion: getSuggestion(r, r.combined),
+    trapPct: r.trapPct,
+    notes: '',
+    analysis: r,
+    savedState: JSON.parse(JSON.stringify(state)),
+  };
+  const fixtures = getFixtures();
+  fixtures.unshift(fixture);
+  saveFixtures(fixtures);
+  showToast('✅ Saved to Fixture Log');
+}
+
+function renderFixtureLog() {
+  const fixtures = getFixtures();
+  const list = document.getElementById('fixtureList');
+  const empty = document.getElementById('fixtureEmpty');
+  const stats = document.getElementById('fixtureStats');
+
+  if (!fixtures.length) {
+    list.innerHTML = ''; empty.style.display = 'block'; stats.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none'; stats.style.display = 'block';
+
+  list.innerHTML = fixtures.map((f,i) => `
+    <div class="fixture-item" onclick="loadFixtureAnalysis(${f.id})" style="cursor:pointer">
+      <div class="fixture-top">
+        <div>
+          <div class="fixture-teams">${f.teamA} vs ${f.teamB}</div>
+          <div class="fixture-date">${f.date} · ${f.league}</div>
+        </div>
+        <button class="fixture-delete" onclick="event.stopPropagation(); deleteFixture(${f.id})">🗑</button>
+      </div>
+      <div class="fixture-scores">
+        <span class="fixture-score-chip">A: ${f.scoreA}/10</span>
+        <span class="fixture-score-chip">B: ${f.scoreB}/10</span>
+        <span class="fixture-score-chip">Comb: ${f.combined}</span>
+        <span class="fixture-badge ${f.classification}">${f.classification.toUpperCase()}</span>
+        <span class="fixture-score-chip" style="color:${f.trapPct>=50?'var(--rf)':f.trapPct>=25?'var(--yf)':'var(--gf)'}">
+          Trap: ${f.trapPct}%
+        </span>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--mg);line-height:1.3">${f.suggestion}</div>
+    </div>
+  `).join('');
+
+  // Stats
+  const total = fixtures.length;
+  const fast = fixtures.filter(f=>f.classification==='fast').length;
+  const mixed = fixtures.filter(f=>f.classification==='mixed').length;
+  const slow = fixtures.filter(f=>f.classification==='slow').length;
+  const avgComb = (fixtures.reduce((a,f)=>a+f.combined,0)/total).toFixed(1);
+
+  document.getElementById('fixtureStatsBody').innerHTML = `
+    <div class="rating-grid" style="gap:6px">
+      <div class="rating-item" style="text-align:center">
+        <div class="rating-item-label">Total Fixtures</div>
+        <div class="rating-score" style="font-size:28px">${total}</div>
+      </div>
+      <div class="rating-item" style="text-align:center">
+        <div class="rating-item-label">Avg Combined</div>
+        <div class="rating-score" style="font-size:28px">${avgComb}</div>
+      </div>
+      <div class="rating-item" style="text-align:center;border-color:var(--gf)">
+        <div class="rating-item-label" style="color:var(--gf)">Fast</div>
+        <div class="rating-score" style="font-size:28px;color:var(--gf)">${fast}</div>
+      </div>
+      <div class="rating-item" style="text-align:center;border-color:var(--yf)">
+        <div class="rating-item-label" style="color:var(--yf)">Mixed</div>
+        <div class="rating-score" style="font-size:28px;color:var(--yf)">${mixed}</div>
+      </div>
+      <div class="rating-item" style="text-align:center;border-color:var(--rf)">
+        <div class="rating-item-label" style="color:var(--rf)">Slow</div>
+        <div class="rating-score" style="font-size:28px;color:var(--rf)">${slow}</div>
+      </div>
+      <div class="rating-item" style="text-align:center">
+        <div class="rating-item-label">High Trap (≥50%)</div>
+        <div class="rating-score" style="font-size:28px;color:var(--yf)">${fixtures.filter(f=>f.trapPct>=50).length}</div>
+      </div>
+    </div>
+  `;
+}
+
+function deleteFixture(id) {
+  const fixtures = getFixtures().filter(f => f.id !== id);
+  saveFixtures(fixtures);
+  renderFixtureLog();
+    renderPredictions();
+  showToast('🗑 Fixture deleted');
+}
+
+function clearAllFixtures() {
+  if (!confirm('Clear all saved fixtures?')) return;
+  saveFixtures([]);
+  renderFixtureLog();
+    renderPredictions();
+  showToast('🗑 All fixtures cleared');
+}
+
+function resetInputs() {
+  state.gamesA = Array.from({length:3},()=>({ts:null,os:null,fga:null,tpa:null}));
+  state.gamesB = Array.from({length:3},()=>({ts:null,os:null,fga:null,tpa:null}));
+  state.defA = Array.from({length:3},()=>({fgPct:null,ast:null}));
+  state.defB = Array.from({length:3},()=>({fgPct:null,ast:null}));
+  state.h2h = null;
+  state.analysis = null;
+  saveState();
+  buildInputUI();
+  checkDataCompleteness();
+  showToast('♻️ Inputs reset');
+}
+
+function loadFixtureAnalysis(id){
+ const fixture=getFixtures().find(f=>f.id===id);
+ if(!fixture) return;
+ if(fixture.savedState){
+   state = fixture.savedState;
+   saveState();
+   buildInputUI();
+ }
+ state.analysis = fixture.analysis;
+ runAnalysis();
+ navigateTo('analysis');
+ showToast('📊 Fixture analysis loaded');
+}
+
+function printFixtures(){
+ const fixtures=getFixtures();
+ const w=window.open('','_blank');
+ const html=fixtures.map(f=>`<div style="border-bottom:1px solid #ccc;padding:10px 0"><h3>${f.teamA} vs ${f.teamB}</h3><p>${f.date} | ${f.league}</p><p><b>Combined:</b> ${f.combined} | <b>Classification:</b> ${f.classification}</p><p><b>Suggestion:</b> ${f.suggestion}</p><p><b>Trap Risk:</b> ${f.trapPct}%</p></div>`).join('');
+ w.document.write(`<html><head><title>BMA v3.1 Fixture Summary</title></head><body><h1>Basketball Analyzer v3.1 - Fixture Summary</h1>${html}</body></html>`);
+ w.document.close();
+ w.print();
+}
+
+function renderPredictions(){
+ const fixtures=getFixtures();
+ const el=document.getElementById('predictionFeed');
+ if(!fixtures.length){el.innerHTML='<div class="empty-state"><div class="empty-text">No saved fixtures available for predictions.</div></div>';return;}
+ el.innerHTML=fixtures.slice(0,10).map(f=>{
+   let play='Lean Under';
+   let reason='Slow tempo profile and lower scoring indicators.';
+   if(f.combined>=8){play=`Play Over ${Math.round(f.analysis.avgPtsA+f.analysis.avgPtsB)/2}`; reason='Both teams showing strong pace, shot volume and scoring trends.';}
+   else if(f.combined>=5){play='Asian Handicap / Live Bet'; reason='Mixed pace setup. Best confirmed through live Q1 movement.';}
+   else if(Math.abs(f.analysis.scoreA-f.analysis.scoreB)>=2){
+      const fav=f.analysis.scoreA>f.analysis.scoreB?f.teamA:f.teamB;
+      play=`${fav} Straight Win / -${Math.abs(Math.round(f.analysis.scoreA-f.analysis.scoreB))}`;
+      reason='One side projects to control pace and matchup quality.';
+   }
+   return `<div style="background:var(--dn);border:1px solid #253A55;border-radius:10px;padding:12px;margin-bottom:10px">
+   <div style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-family:Barlow Condensed,sans-serif;font-size:18px;font-weight:800;color:var(--ac)">${f.teamA} vs ${f.teamB}</div><div style="font-size:11px;color:var(--mg)">${f.date} · ${f.league}</div></div><div class="fixture-badge ${f.classification}">${f.classification.toUpperCase()}</div></div>
+   <div style="margin-top:10px;font-size:18px;font-weight:800;color:var(--wh)">🎯 ${play}</div>
+   <div style="margin-top:6px;font-size:12px;color:var(--lg);line-height:1.4">${reason}</div>
+   </div>`
+ }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// GUIDE
+// ═══════════════════════════════════════════════════════════════════════
+function renderGuide() {
+  document.getElementById('guideContent').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${[
+        ['STEP 1 — League Preset','Select the correct league. This calibrates ALL thresholds (points, FGA, 3PA, Q1 benchmarks) automatically.'],
+        ['STEP 2 — Enter Game Data','Fill last 3 games for both teams. Score, FGA, 3PA are required. Leave empty rather than entering 0.'],
+        ['STEP 3 — FG% Allowed','Enter as decimal: 0.47 = 47%. Found on team stats page under "Opp FG%". This is their defensive FG% allowed.'],
+        ['STEP 4 — Assists Allowed','From the OPPONENT\'s box score — how many assists the opponent had against this team. High = weak defense.'],
+        ['STEP 5 — Check Lockout','If ⛔ appears in data check, the model is blocked. Fill all 3 games before reading analysis.'],
+        ['STEP 6 — Read Analysis','Combined score + classification is the primary signal. Check trap alerts — 9 checks total.'],
+        ['STEP 7 — Q1 Tracker','Use the Live Q1 tab during the game. Enter Q1 pts + FGA. If Q1 is slow, lean under regardless of pre-game score.'],
+        ['MIXED ZONE 5–7','NEVER bet blind. Always confirm live. If Q1 combined < league Q1 fast threshold → lean under.'],
+        ['0% TRAP CAVEAT','0% trap risk does NOT mean safe. Verify volume data is complete. Check for OT risk and outlier shooting games.'],
+        ['OT RISK','When teams are closely matched (score diff ≤1) and combined ≥5, under bets are vulnerable to overtime.'],
+      ].map(([t,d]) => `
+        <div style="background:var(--dn);border-radius:8px;padding:10px;border:1px solid #1E3A5F">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;color:var(--ac);margin-bottom:4px">${t}</div>
+          <div style="font-size:12px;color:var(--lg);line-height:1.5">${d}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // League ref
+  const regions = {
+    '🇺🇸 North America': ['NBA','NCAA'],
+    '🏆 Top European': ['EuroLeague','FIBA Champions League','Turkish BSL','Spanish ACB','Italian Lega Basket','French Pro A','BBL (German)','Greek ESAKE','Israeli BSL','VTB United League'],
+    '🌍 Mid European': ['Adriatic (ABA)','Lithuanian LKL','Polish PLK','Czech NBL','Dutch DBL','Belgian EuroMillions','Slovenian Liga Nova KBM','Serbian KLS','Ukrainian SUPERLEAGUE'],
+    '🌿 Lower European': ['Georgian League','Swiss NLA','Hungarian NB I/A','Romanian LNBM','Portuguese LPB','Austrian ABL','Bosnian Premier League','Macedonian NLB'],
+    '❓ Other': ['Low-Tier / Unknown'],
+  };
+
+  let refHTML = '';
+  Object.entries(regions).forEach(([reg, leagues]) => {
+    refHTML += `<div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;color:var(--ac);margin:10px 0 6px;text-transform:uppercase">${reg}</div>`;
+    refHTML += leagues.map(l => {
+      const d = LEAGUES[l];
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--dn);border-radius:6px;margin-bottom:4px;border:1px solid #1E3A5F">
+        <span style="font-size:12px;font-weight:600;color:var(--lg)">${l}</span>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;color:var(--ac)">${d.range}</span>
+      </div>`;
+    }).join('');
+  });
+  document.getElementById('leagueRefContent').innerHTML = refHTML;
+
+  // Upgrade log
+  const upgrades = [
+    ['🔴 BUG FIX','Incomplete Data Lockout','If either team has <3 games, model shows ⛔ INVALID. Prevents false analysis.'],
+    ['🔴 BUG FIX','Low-Tier League Fix','"Others" replaced with "Low-Tier / Unknown" starting at 130 pts. No more false No Data.'],
+    ['🟣 NEW ALERT','OT Risk Flag','Fires when teams closely matched + combined ≥5. Under bets vulnerable to overtime.'],
+    ['🟣 NEW ALERT','Blowout Pattern Detector','Fires when any game had 21+ pt margin. Signals collapse team. Lean under.'],
+    ['🟣 NEW ALERT','Ultra-Slow Category','3PA ≤12 or total ≤130. Extreme low-volume flag beyond just SLOW.'],
+    ['🟣 NEW ALERT','Combined FGA Alert','Fires when combined FGA <115. Direct volume warning.'],
+    ['🟣 NEW ALERT','0% Trap Caveat','0% trap ≠ safe. Verify volume. Inspired by Gran Canaria loss.'],
+    ['🟡 IMPROVEMENT','30 League Presets','Added Czech NBL, Swiss NLA, Belgian, Dutch, Polish, Romanian, Portuguese, Austrian, Slovenian, Bosnian, Serbian, Macedonian, Ukrainian, VTB and more.'],
+    ['🟡 IMPROVEMENT','League-Calibrated Q1','Q1 thresholds adjust per league. EuroLeague fast=25, NBA=28, Low-tier=20.'],
+    ['🟡 IMPROVEMENT','9 Total Alerts','Expanded from 5 to 9. Trap % now out of 9.'],
+    ['📱 NEW','Android PWA','Full mobile app — works offline, installable, saves fixture history.'],
+  ];
+  document.getElementById('upgradeLogContent').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:6px">
+      ${upgrades.map(([tag,title,desc]) => `
+        <div style="background:var(--dn);border-radius:8px;padding:10px;border:1px solid #1E3A5F">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+            <span style="font-size:11px;font-weight:700;color:var(--mg)">${tag}</span>
+            <span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;color:var(--ac)">${title}</span>
+          </div>
+          <div style="font-size:12px;color:var(--lg);line-height:1.4">${desc}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  buildInputUI();
+  checkDataCompleteness();
+  renderQ1Benchmarks();
+  renderPredictions();
+  // Register SW
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+});
+</script>
+</body>
+</html>

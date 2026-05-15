@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMA v3 — Install Instructions</title>
+<style>
+body { font-family: Arial, sans-serif; background: #0D1B2A; color: #fff; padding: 20px; max-width: 480px; margin: 0 auto; }
+h1 { color: #F59E0B; font-size: 22px; margin-bottom: 4px; }
+h2 { color: #3B82C4; font-size: 16px; margin: 16px 0 8px; }
+.step { background: #1A2940; border-radius: 10px; padding: 14px; margin-bottom: 10px; border-left: 3px solid #F59E0B; }
+.step-num { color: #F59E0B; font-weight: bold; font-size: 18px; }
+.step-text { font-size: 14px; color: #E2E8F0; line-height: 1.5; margin-top: 4px; }
+.note { background: #1E3A5F; border-radius: 8px; padding: 12px; font-size: 13px; color: #94A3B8; margin-top: 16px; }
+code { background: #0D1B2A; padding: 2px 6px; border-radius: 4px; color: #F59E0B; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>🏀 BMA v3 Install Guide</h1>
+<p style="color:#94A3B8;font-size:13px">Basketball Matchup Analyzer v3 — Android PWA</p>
+
+<h2>📱 Method 1: Chrome on Android (Recommended)</h2>
+<div class="step"><span class="step-num">Step 1</span><div class="step-text">Open <code>index.html</code> in Chrome on your Android phone. You can use a local file server or host it online.</div></div>
+<div class="step"><span class="step-num">Step 2</span><div class="step-text">Tap the 3-dot menu (⋮) in the top-right corner of Chrome.</div></div>
+<div class="step"><span class="step-num">Step 3</span><div class="step-text">Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</div></div>
+<div class="step"><span class="step-num">Step 4</span><div class="step-text">Tap <strong>"Add"</strong> or <strong>"Install"</strong> on the prompt. The 🏀 BMA v3 icon will appear on your home screen.</div></div>
+<div class="step"><span class="step-num">Step 5</span><div class="step-text">Open from your home screen — it runs as a standalone app, no browser bar. Works offline after first load.</div></div>
+
+<h2>🌐 Method 2: Host on GitHub Pages (Free)</h2>
+<div class="step"><span class="step-num">Step 1</span><div class="step-text">Create a free GitHub account at github.com</div></div>
+<div class="step"><span class="step-num">Step 2</span><div class="step-text">Create a new repository and upload all 4 files: <code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code>, <code>icon-192.png</code>, <code>icon-512.png</code></div></div>
+<div class="step"><span class="step-num">Step 3</span><div class="step-text">Go to Settings → Pages → Enable GitHub Pages from main branch.</div></div>
+<div class="step"><span class="step-num">Step 4</span><div class="step-text">Open the GitHub Pages URL on your phone and install as above.</div></div>
+
+<h2>📂 Method 3: Local File Server</h2>
+<div class="step"><span class="step-num">Step 1</span><div class="step-text">Install a simple file server app on your Android (e.g. "Simple HTTP Server") or host from your PC on the same WiFi.</div></div>
+<div class="step"><span class="step-num">Step 2</span><div class="step-text">Point the server at the folder containing all app files.</div></div>
+<div class="step"><span class="step-num">Step 3</span><div class="step-text">Access via <code>http://192.168.x.x:PORT</code> on your phone's Chrome and install.</div></div>
+
+<div class="note">
+  ℹ️ <strong>About offline storage:</strong> Your fixture history and all input data are saved to your phone's localStorage automatically. Data persists between sessions even offline. Clearing browser data will erase saved fixtures — use the Fixture Log export feature to back up important data.
+</div>
+</body>
+</html>
